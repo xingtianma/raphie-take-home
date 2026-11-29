@@ -185,7 +185,7 @@ The tests use Node's built-in test runner, with no extra dependencies:
 | Variable | Default | Purpose |
 |---|---|---|
 | `OPENAI_API_KEY` | (required) | OpenAI API key |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Model used for generation |
+| `OPENAI_MODEL` | `gpt-5.6` | Model used for generation |
 | `OPENAI_TEMPERATURE` | unset | Only sent when set, since some models reject it |
 | `COMPANY_ANALYSIS_URL` | challenge endpoint | Helper endpoint |
 | `COMPANY_ANALYSIS_TIMEOUT_MS` | `15000` | Per-attempt timeout |

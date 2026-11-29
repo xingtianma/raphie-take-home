@@ -9,7 +9,7 @@
  * - low (< 0.35) or no response: helper details are ignored entirely.
  *
  *  * Evidence: the unknown "Zxqv Holdings" scored 0.10 to 0.31 and was wrong on every field
- * (it called an affiliate site a holding company). Known operators scored 0.72 to 0.95
+ * (it called an affiliate site a holding company). Known operators scored 0.72 to 0.95 (as of writing this)
  * and were accurate.
  *
  * Scores vary a lot between calls for the same company (ApexPay Gaming ranged from
