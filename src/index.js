@@ -2,6 +2,7 @@ import { assertConfig } from "./config.js";
 import { collectInputs } from "./cli.js";
 import { fetchCompanyAnalysis } from "./companyAnalysis.js";
 import { buildCompanyProfile } from "./companyProfile.js";
+import { buildEmailPrompt } from "./promptBuilder.js";
 
 async function main() {
   assertConfig();
@@ -42,7 +43,8 @@ async function main() {
   const profile = buildCompanyProfile(inputs.description, analysis);
   profile.notes.forEach((note) => log(note));
 
-  console.log(JSON.stringify({ inputs, profile }, null, 2));
+  const prompt = buildEmailPrompt(inputs, profile);
+  console.log(`\n--- user prompt ---\n${prompt.user}`);
 }
 
 main().catch((err) => {
