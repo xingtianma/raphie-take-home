@@ -1,14 +1,44 @@
 import { assertConfig } from './config.js';
 import { collectInputs } from './cli.js';
+import { fetchCompanyAnalysis } from './companyAnalysis.js';
 
 async function main() {
-  // Fail fast on missing config before the user types anything.
   assertConfig();
 
-  const inputs = await collectInputs();
+  const verbose = process.argv.includes('--verbose');
 
-  console.log('\nCollected input:');
-  console.log(JSON.stringify(inputs, null, 2));
+  // Debug lines are buffered while the user is typing so they don't interrupt the prompts.
+  const buffered = [];
+  let buffering = true;
+  const log = (msg) => {
+    if (!verbose) return;
+    if (buffering) buffered.push(msg);
+    else console.log(`  [debug] ${msg}`);
+  };
+
+  let lookup;
+  const inputs = await collectInputs({
+    // Start the helper lookup as soon as we have the company name, so its
+    // latency overlaps with the user typing the description and tone.
+    // fetchCompanyAnalysis never throws, so this promise is safe to leave pending.
+    onCompanyName: (name) => {
+      lookup = fetchCompanyAnalysis(name, { log });
+    },
+  });
+
+  console.log('\nLooking up company insights...');
+  const { analysis, attempts, error } = await lookup;
+
+  buffering = false;
+  buffered.forEach((msg) => console.log(`  [debug] ${msg}`));
+
+  if (!analysis) {
+    console.log(
+      `Company insights unavailable after ${attempts} attempt(s) (${error}). Continuing with the description only.`,
+    );
+  }
+
+  console.log(JSON.stringify({ inputs, analysis }, null, 2));
 }
 
 main().catch((err) => {

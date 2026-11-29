@@ -49,7 +49,7 @@ async function askTone(rl, say) {
  * Prompts the user for the email inputs.
  * input/output are injectable so this can be tested without a real terminal.
  */
-export async function collectInputs({ input = stdin, output = stdout } = {}) {
+export async function collectInputs({ input = stdin, output = stdout, onCompanyName } = {}) {
   const rl = readline.createInterface({ input, output });
   const say = (msg) => output.write(`${msg}\n`);
 
@@ -64,6 +64,7 @@ export async function collectInputs({ input = stdin, output = stdout } = {}) {
 
     const recipientName = await askRequired(rl, say, "Recipient's name", LIMITS.recipientName);
     const companyName = await askRequired(rl, say, 'Company name', LIMITS.companyName);
+    onCompanyName?.(companyName);
     const description = await askRequired(rl, say, 'Company description', LIMITS.description);
     const tone = await askTone(rl, say);
 

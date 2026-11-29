@@ -6,6 +6,8 @@ export const config = {
   companyAnalysisUrl:
     process.env.COMPANY_ANALYSIS_URL ||
     'https://code-challenge-basic-463015353641.us-central1.run.app/company-analysis',
+  companyAnalysisTimeoutMs: Number(process.env.COMPANY_ANALYSIS_TIMEOUT_MS) || 15000,
+  companyAnalysisBudgetMs: Number(process.env.COMPANY_ANALYSIS_BUDGET_MS) || 30000,
 };
 
 export function assertConfig() {
