@@ -22,7 +22,7 @@ const TONES = {
   warm: {
     signOff: 'Warm regards,',
     guide:
-      'Warm. Open with one brief, friendly line that is not a cliche. Conversational and empathetic about the pressure their support team is under, while staying concise and specific.',
+      'Warm. Open with one brief, friendly line that is specific to their business, not a generic compliment or a guess about how they feel. Conversational and empathetic about the pressure their support team is under, while staying concise and specific.',
   },
 };
 
@@ -158,11 +158,12 @@ Raphie's value proposition (use what fits the recipient, in your own words):
 
 Every email must:
 1. Greet the recipient by first name, then leave a blank line.
-2. Use the company's full name exactly as given at least once. A shorter form is fine after that.
-3. Explain briefly why the company's part of the industry is a strong candidate for support automation, grounded in the company description.
-4. State Raphie's value clearly and specifically for this kind of company.
-5. End by suggesting a short call of about 15 minutes, or a meeting.
-6. Match the requested tone.
+2. Make clear early on that you are writing from Raphie.
+3. Use the company's full name exactly as given at least once. A shorter form is fine after that.
+4. Explain briefly why the company's part of the industry is a strong candidate for support automation, grounded in the company description.
+5. State Raphie's value clearly and specifically for this kind of company.
+6. End by suggesting a short call of about 15 minutes, or a meeting.
+7. Match the requested tone.
 
 Format:
 - Plain text only. No subject line, no markdown, no bullet points.
@@ -207,7 +208,7 @@ function insightsSection(profile, companyName) {
   }
   if (profile.complianceThemes.length) {
     const themes = [...new Set(profile.complianceThemes.map((t) => phraseFor(COMPLIANCE_PHRASES, t)))];
-    lines.push(`Compliance themes: ${naturalList(themes)}. Weave in at most one, briefly.`);
+    lines.push(`Compliance themes: ${naturalList(themes)}. Mention one only if it fits naturally for this kind of company, otherwise leave them out.`);
   }
   if (lines.length === 0) return null;
 

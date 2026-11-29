@@ -8,12 +8,18 @@
  *   Regions are dropped, since a wrong claim about where someone operates is jarring.
  * - low (< 0.35) or no response: helper details are ignored entirely.
  *
- * Evidence: the unknown "Zxqv Holdings" scored 0.10 and was wrong on every field
- * (it called an affiliate site a holding company). Known operators scored 0.73 to 0.95
- * and were accurate. Scores jitter by about 0.03 between calls for the same company,
- * so the high threshold sits well below the 0.73 we observed rather than at a round 0.7.
+ *  * Evidence: the unknown "Zxqv Holdings" scored 0.10 to 0.31 and was wrong on every field
+ * (it called an affiliate site a holding company). Known operators scored 0.72 to 0.95
+ * and were accurate.
  *
+ * Scores vary a lot between calls for the same company (ApexPay Gaming ranged from
+ * 0.61 to 0.83), so a company near a threshold can land in different tiers on
+ * different runs. The design absorbs this: company type comes from the description
+ * whenever it's detectable, and helper details only add nuance on top. A tier flip
+ * changes how specific the email is, not whether it's correct.
  * The user's description always wins:
+ * - A helper type we don't recognize also counts as a conflict when the description
+ *   has a recognizable type, since it means the helper misread the company.
  * - Company type and crypto exposure are detected from the description with
  *   conservative keyword rules. Where they contradict the helper, the description wins.
  * - A company-type contradiction also downgrades helper usage one level
@@ -56,6 +62,7 @@ const HELPER_TYPE_ALIASES = new Map([
   ["compliance", "risk_data"],
   ["kyc", "risk_data"],
   ["fraud", "risk_data"],
+  ["vendor", "b2b_supplier"],
 ]);
 
 // Order matters: specific segments are checked before "operator", because
@@ -125,15 +132,14 @@ export function buildCompanyProfile(description, analysis) {
     );
   }
 
-  if (
-    usage !== "ignore" &&
-    descriptionType &&
-    helperType &&
-    descriptionType !== helperType
-  ) {
+  // An unrecognized helper type also counts as disagreement when the description has a type.
+  const typeConflict = Boolean(
+    descriptionType && analysis?.companyType && helperType !== descriptionType,
+  );
+  if (usage !== "ignore" && typeConflict) {
     const downgraded = DOWNGRADE[usage];
     notes.push(
-      `type conflict: helper says ${helperType}, description says ${descriptionType}; trusting the description, helper usage ${usage} -> ${downgraded}`,
+      `type conflict: helper says ${helperType ?? `"${analysis.companyType}"`}, description says ${descriptionType}; trusting the description, helper usage ${usage} -> ${downgraded}`,
     );
     usage = downgraded;
   }

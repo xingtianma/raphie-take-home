@@ -122,3 +122,9 @@ test('detects company type from the description', () => {
   assert.equal(detectCompanyType('A KYC provider for sportsbooks'), 'risk_data');
   assert.equal(detectCompanyType('A company that sells things'), null);
 });
+
+test('an unrecognized helper type counts as a conflict when the description has a type', () => {
+  const profile = profileFor(ZXQV, { confidence: 0.4 });
+  assert.equal(profile.tier, 'medium');
+  assert.equal(profile.usage, 'ignore');
+});
