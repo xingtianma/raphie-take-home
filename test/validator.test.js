@@ -157,3 +157,8 @@ test('treats single line breaks inside a paragraph as soft wraps', () => {
   const wrapped = 'We help teams automate\nverification and withdrawals. Raphie helps.';
   assert.equal(splitSentences(wrapped).length, 2);
 });
+
+test('flags a missing call to action', () => {
+  const email = CLEAN_EMAIL.replace('Would you be open to a 15-minute call next week?', 'Thanks for reading.');
+  assert.ok(rulesOf(email).includes('missing_cta'));
+});
