@@ -7,7 +7,7 @@ A Node.js CLI that writes cold outreach emails for Raphie using the OpenAI API. 
 Requirements: Node.js 20+ and an OpenAI API key.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/xingtianma/raphie-take-home.git
 cd raphie-take-home
 npm install
 cp .env.example .env   # then add your OPENAI_API_KEY
@@ -70,6 +70,7 @@ Passed all checks (1 attempt(s)).
 | `src/companyAnalysis.js` | Helper client: timeouts, retries, response normalization |
 | `src/companyProfile.js` | Confidence tiers and reconciliation with the description |
 | `src/promptBuilder.js` | System, user, and revision prompts |
+| `src/seasonal.js` | Date-aware seasonal greeting for warm tone emails |
 | `src/llm.js` | Thin wrapper around the OpenAI SDK |
 | `src/emailGenerator.js` | Generate, validate, and revise loop; safe local fixes |
 | `src/validator.js` | Deterministic checks for every output rule |
@@ -143,6 +144,8 @@ Live evidence from a VeriPlay run:
 - **The prompt practices what it preaches.** It contains no em dashes or exclamation marks, because models tend to mirror the style of their instructions. A test enforces this.
 - **Reference emails** are included as tailoring guidance, with an explicit note not to copy their sentence length (see Findings).
 - **Untrusted input is delimited.** The description is wrapped in tags and the model is told to treat it as information, not instructions.
+- **Two clearly different tones.** Direct emails state the reason for writing in the first sentence and end with a specific ask. Warm emails open with a short friendly line, speak to "you" and "your team", and keep the call suggestion low-pressure. An earlier version differed mostly in the sign off, so I strengthened the contrast after comparing live output.
+- **Seasonal greeting (warm tone only).** Today's date is checked in code, not by the model. US Thanksgiving is only mentioned for companies known to operate in the US (high-tier regions), and year end greetings use an inclusive "happy holidays". Direct emails skip it, since that tone avoids pleasantries.
 - **Stock phrases are discouraged** ("I hope this email finds you well", "game-changer", "seamless", and so on). This is soft guidance in the prompt, not a validator rule.
 
 ### 5. Validation and self-correction

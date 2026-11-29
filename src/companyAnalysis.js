@@ -17,8 +17,7 @@
 
 import { config } from './config.js';
 
-// Probing showed latencies of 3.4-9.7s as of writing this, so each attempt gets 12s of headroom.
-// Both values can be overridden via .env.
+// Probing showed latencies of 3.4-13.7s, so each attempt gets 15s by default
 const DEFAULTS = {
   timeoutMs: config.companyAnalysisTimeoutMs,
   totalBudgetMs: config.companyAnalysisBudgetMs,

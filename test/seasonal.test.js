@@ -13,6 +13,7 @@ test('computes US Thanksgiving as the fourth Thursday of November', () => {
 
 test('Thanksgiving notes only apply to US companies', () => {
   assert.match(seasonalNote(new Date(2026, 10, 24), ['US']), /happy Thanksgiving/);
+  assert.match(seasonalNote(new Date(2026, 10, 26), ['US']), /happy Thanksgiving/);
   assert.match(seasonalNote(new Date(2026, 10, 29), ['US']), /had a good Thanksgiving/);
   assert.equal(seasonalNote(new Date(2026, 10, 29), ['UK']), null);
   assert.equal(seasonalNote(new Date(2026, 10, 29), []), null);

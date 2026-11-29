@@ -8,7 +8,7 @@
  *   Regions are dropped, since a wrong claim about where someone operates is jarring.
  * - low (< 0.35) or no response: helper details are ignored entirely.
  *
- *  * Evidence: the unknown "Zxqv Holdings" scored 0.10 to 0.31 and was wrong on every field
+ * Evidence: the unknown "Zxqv Holdings" scored 0.10 to 0.31 and was wrong on every field
  * (it called an affiliate site a holding company). Known operators scored 0.72 to 0.95 (as of writing this)
  * and were accurate.
  *
@@ -17,6 +17,7 @@
  * different runs. The design absorbs this: company type comes from the description
  * whenever it's detectable, and helper details only add nuance on top. A tier flip
  * changes how specific the email is, not whether it's correct.
+ * 
  * The user's description always wins:
  * - A helper type we don't recognize also counts as a conflict when the description
  *   has a recognizable type, since it means the helper misread the company.

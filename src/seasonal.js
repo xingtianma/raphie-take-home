@@ -27,10 +27,10 @@ export function seasonalNote(date = new Date(), regions = []) {
 
   if (regions.includes('US')) {
     const daysFromThanksgiving = dayNumber(date) - dayNumber(thanksgivingDate(date.getFullYear()));
-    if (daysFromThanksgiving >= -4 && daysFromThanksgiving < 0) {
+    if (daysFromThanksgiving >= -4 && daysFromThanksgiving <= 0) {
       return 'Thanksgiving is this week, so you may wish them a happy Thanksgiving.';
     }
-    if (daysFromThanksgiving >= 0 && daysFromThanksgiving <= 4) {
+    if (daysFromThanksgiving >= 1 && daysFromThanksgiving <= 4) {
       return 'Thanksgiving was just a few days ago, so you may say you hope they had a good Thanksgiving.';
     }
   }

@@ -1,8 +1,8 @@
 {
   "name": "raphie-take-home",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "CLI that writes cold outreach emails for Raphie using the OpenAI API",
+  "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test"
