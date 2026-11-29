@@ -1,11 +1,12 @@
-import { assertConfig } from './config.js';
-import { collectInputs } from './cli.js';
-import { fetchCompanyAnalysis } from './companyAnalysis.js';
+import { assertConfig } from "./config.js";
+import { collectInputs } from "./cli.js";
+import { fetchCompanyAnalysis } from "./companyAnalysis.js";
+import { buildCompanyProfile } from "./companyProfile.js";
 
 async function main() {
   assertConfig();
 
-  const verbose = process.argv.includes('--verbose');
+  const verbose = process.argv.includes("--verbose");
 
   // Debug lines are buffered while the user is typing so they don't interrupt the prompts.
   const buffered = [];
@@ -26,7 +27,7 @@ async function main() {
     },
   });
 
-  console.log('\nLooking up company insights...');
+  console.log("\nLooking up company insights...");
   const { analysis, attempts, error } = await lookup;
 
   buffering = false;
@@ -38,7 +39,10 @@ async function main() {
     );
   }
 
-  console.log(JSON.stringify({ inputs, analysis }, null, 2));
+  const profile = buildCompanyProfile(inputs.description, analysis);
+  profile.notes.forEach((note) => log(note));
+
+  console.log(JSON.stringify({ inputs, profile }, null, 2));
 }
 
 main().catch((err) => {
