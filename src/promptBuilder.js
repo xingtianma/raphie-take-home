@@ -13,16 +13,18 @@
  *   mirror the style of their instructions.
  */
 
+import { seasonalNote } from './seasonal.js';
+
 const TONES = {
   direct: {
     signOff: 'Best,',
     guide:
-      'Direct. Get to the point in the first sentence. No pleasantries or small talk. Confident, concise, and businesslike.',
+      'Direct. After the greeting, state why you are writing in the first sentence. No pleasantries or small talk. Confident, concise, and businesslike. Make the call suggestion a clear, specific ask.',
   },
   warm: {
     signOff: 'Warm regards,',
     guide:
-      'Warm. Open with one brief, friendly line that is specific to their business, not a generic compliment or a guess about how they feel. Conversational and empathetic about the pressure their support team is under, while staying concise and specific.',
+      'Warm. Friendly and personable, like a note from someone who respects their team. After the greeting, open with a short, natural line such as "Hope your week is going well." before getting to business. Speak to "you" and "your team", acknowledge the work their support team handles, and keep the call suggestion low-pressure, for example "if it would be helpful". Avoid presumptuous lines about how they feel, and stay concise and specific.',
   },
 };
 
@@ -227,14 +229,18 @@ function segmentSection(profile) {
   return `${label}\nAngle to take: ${segment.angle}`;
 }
 
-export function buildEmailPrompt(inputs, profile) {
+export function buildEmailPrompt(inputs, profile, { date = new Date() } = {}) {
   const tone = TONES[inputs.tone];
+  const seasonal = inputs.tone === 'warm' ? seasonalNote(date, profile.regions) : null;
 
   const sections = [
     `Recipient: ${inputs.recipientName} (greet them as "${firstNameOf(inputs.recipientName)}")`,
     `Company name: ${inputs.companyName}`,
     `Company description:\n<company_description>\n${inputs.description}\n</company_description>`,
     `Tone: ${tone.guide}\nSign-off: "${tone.signOff}"`,
+    seasonal
+      ? `Seasonal touch: ${seasonal} Use this as the friendly opening line instead of a generic one, keep it to one short sentence, then move on.`
+      : null,
     segmentSection(profile),
     profile.isCryptoRelated === true
       ? 'The company has crypto exposure, so wallet, on-ramp, and transaction status questions are likely.'
