@@ -1,13 +1,13 @@
-import * as readline from 'node:readline/promises';
-import { stdin, stdout } from 'node:process';
+import * as readline from "node:readline/promises";
+import { stdin, stdout } from "node:process";
 
 // using a map instead of a plain object, so inputs like "toString" can't match
 // inherited object.prototype keys
 const TONES = new Map([
-  ['direct', 'direct'],
-  ['d', 'direct'],
-  ['warm', 'warm'],
-  ['w', 'warm'],
+  ["direct", "direct"],
+  ["d", "direct"],
+  ["warm", "warm"],
+  ["w", "warm"],
 ]);
 
 // limits large enough for most scenarios, but not unlimited to prevent token waste
@@ -18,7 +18,7 @@ const LIMITS = {
 };
 
 function normalize(value) {
-  return value.replace(/\s+/g, ' ').trim();
+  return value.replace(/\s+/g, " ").trim();
 }
 
 // makes sure a valid answer is given
@@ -30,7 +30,9 @@ async function askRequired(rl, say, label, maxLength) {
       continue;
     }
     if (answer.length > maxLength) {
-      say(`  Please keep this under ${maxLength} characters (got ${answer.length}).`);
+      say(
+        `  Please keep this under ${maxLength} characters (got ${answer.length}).`,
+      );
       continue;
     }
     return answer;
@@ -39,7 +41,9 @@ async function askRequired(rl, say, label, maxLength) {
 
 async function askTone(rl, say) {
   while (true) {
-    const answer = normalize(await rl.question('Tone (direct/warm): ')).toLowerCase();
+    const answer = normalize(
+      await rl.question("Tone (direct/warm): "),
+    ).toLowerCase();
     if (TONES.has(answer)) return TONES.get(answer);
     say('  Please enter "direct" or "warm" (or d/w).');
   }
@@ -49,23 +53,42 @@ async function askTone(rl, say) {
  * Prompts the user for the email inputs.
  * input/output are injectable so this can be tested without a real terminal.
  */
-export async function collectInputs({ input = stdin, output = stdout, onCompanyName } = {}) {
+export async function collectInputs({
+  input = stdin,
+  output = stdout,
+  onCompanyName,
+} = {}) {
   const rl = readline.createInterface({ input, output });
   const say = (msg) => output.write(`${msg}\n`);
 
-  rl.on('SIGINT', () => {
-    say('\nCancelled.');
+  rl.on("SIGINT", () => {
+    say("\nCancelled.");
     rl.close();
     process.exit(130);
   });
 
   try {
-    say('Raphie cold email generator\n');
+    say("Raphie cold email generator\n");
 
-    const recipientName = await askRequired(rl, say, "Recipient's name", LIMITS.recipientName);
-    const companyName = await askRequired(rl, say, 'Company name', LIMITS.companyName);
+    const recipientName = await askRequired(
+      rl,
+      say,
+      "Recipient's name",
+      LIMITS.recipientName,
+    );
+    const companyName = await askRequired(
+      rl,
+      say,
+      "Company name",
+      LIMITS.companyName,
+    );
     onCompanyName?.(companyName);
-    const description = await askRequired(rl, say, 'Company description', LIMITS.description);
+    const description = await askRequired(
+      rl,
+      say,
+      "Company description",
+      LIMITS.description,
+    );
     const tone = await askTone(rl, say);
 
     return { recipientName, companyName, description, tone };

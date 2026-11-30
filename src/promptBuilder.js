@@ -13,16 +13,16 @@
  *   mirror the style of their instructions.
  */
 
-import { seasonalNote } from './seasonal.js';
+import { seasonalNote } from "./seasonal.js";
 
 const TONES = {
   direct: {
-    signOff: 'Best,',
+    signOff: "Best,",
     guide:
-      'Direct. After the greeting, state why you are writing in the first sentence. No pleasantries or small talk. Confident, concise, and businesslike. Make the call suggestion a clear, specific ask.',
+      "Direct. After the greeting, state why you are writing in the first sentence. No pleasantries or small talk. Confident, concise, and businesslike. Make the call suggestion a clear, specific ask.",
   },
   warm: {
-    signOff: 'Warm regards,',
+    signOff: "Warm regards,",
     guide:
       'Warm. Friendly and personable, like a note from someone who respects their team. After the greeting, open with a short, natural line such as "Hope your week is going well." before getting to business. Speak to "you" and "your team", acknowledge the work their support team handles, and keep the call suggestion low-pressure, for example "if it would be helpful". Avoid presumptuous lines about how they feel, and stay concise and specific.',
   },
@@ -30,100 +30,116 @@ const TONES = {
 
 const SEGMENTS = {
   operator: {
-    label: 'a B2C operator (sportsbook or casino) whose support serves players',
+    label: "a B2C operator (sportsbook or casino) whose support serves players",
     angle:
-      'Player-facing support at scale: repetitive questions about withdrawals, verification, promos, and account access, with sharp spikes around big events. Automation contains routine questions instantly and hands sensitive cases to agents with full context.',
+      "Player-facing support at scale: repetitive questions about withdrawals, verification, promos, and account access, with sharp spikes around big events. Automation contains routine questions instantly and hands sensitive cases to agents with full context.",
   },
   payments: {
-    label: 'a payments provider serving the iGaming industry',
+    label: "a payments provider serving the iGaming industry",
     angle:
-      'Support demand from two sides: operators needing fast, accurate answers, and players asking about payout status, settlement timing, or failed transactions. Automation answers routine status questions and routes fraud or risk reviews to the right people.',
+      "Support demand from two sides: operators needing fast, accurate answers, and players asking about payout status, settlement timing, or failed transactions. Automation answers routine status questions and routes fraud or risk reviews to the right people.",
   },
   b2b_supplier: {
-    label: 'a B2B supplier or platform whose support serves operator clients',
+    label: "a B2B supplier or platform whose support serves operator clients",
     angle:
-      'Operator-facing support with SLAs: integration questions, configuration requests, and incident updates. Automation triages and resolves common technical questions so engineers and account managers can focus on complex issues.',
+      "Operator-facing support with SLAs: integration questions, configuration requests, and incident updates. Automation triages and resolves common technical questions so engineers and account managers can focus on complex issues.",
   },
   affiliate: {
-    label: 'an affiliate or review business',
+    label: "an affiliate or review business",
     angle:
-      'A lean team handling partner questions about tracking, commissions, and payouts, plus user questions about offers. Automation keeps responses fast without adding headcount.',
+      "A lean team handling partner questions about tracking, commissions, and payouts, plus user questions about offers. Automation keeps responses fast without adding headcount.",
   },
   risk_data: {
-    label: 'a risk, data, or compliance provider whose support serves operator clients',
+    label:
+      "a risk, data, or compliance provider whose support serves operator clients",
     angle:
-      'Technical, accuracy-sensitive client questions where a wrong answer has compliance consequences. Automation gives consistent, policy-aware answers and escalates edge cases with full context.',
+      "Technical, accuracy-sensitive client questions where a wrong answer has compliance consequences. Automation gives consistent, policy-aware answers and escalates edge cases with full context.",
   },
 };
 
 const GENERIC_SEGMENT = {
-  label: 'a company in the iGaming and sports betting ecosystem',
+  label: "a company in the iGaming and sports betting ecosystem",
   angle:
-    'Infer the most likely support challenges from the company description, and keep claims general where the description is vague.',
+    "Infer the most likely support challenges from the company description, and keep claims general where the description is vague.",
 };
 
 const TICKET_DRIVER_PHRASES = new Map([
-  ['withdrawals', 'withdrawal status questions'],
-  ['kyc', 'KYC and verification checks'],
-  ['account_access', 'account access and lockouts'],
-  ['account_verification', 'account verification'],
-  ['promos', 'promo eligibility questions'],
-  ['bonus_disputes', 'bonus disputes'],
-  ['bet_settlement', 'bet settlement queries'],
-  ['payment_issues', 'payment issues'],
-  ['payment_failures', 'failed payments'],
-  ['deposit_issues', 'deposit problems'],
-  ['payouts', 'payout status questions'],
-  ['geo_restrictions', 'location restriction questions'],
-  ['reporting', 'reporting requests'],
-  ['compliance', 'compliance questions'],
+  ["withdrawals", "withdrawal status questions"],
+  ["kyc", "KYC and verification checks"],
+  ["account_access", "account access and lockouts"],
+  ["account_verification", "account verification"],
+  ["promos", "promo eligibility questions"],
+  ["bonus_disputes", "bonus disputes"],
+  ["bet_settlement", "bet settlement queries"],
+  ["payment_issues", "payment issues"],
+  ["payment_failures", "failed payments"],
+  ["deposit_issues", "deposit problems"],
+  ["payouts", "payout status questions"],
+  ["geo_restrictions", "location restriction questions"],
+  ["reporting", "reporting requests"],
+  ["compliance", "compliance questions"],
 ]);
 
 const COMPLIANCE_PHRASES = new Map([
-  ['responsible_gaming', 'responsible gaming safeguards'],
-  ['pii', 'careful handling of personal data'],
-  ['aml', 'AML obligations'],
-  ['kyc', 'KYC requirements'],
-  ['auditability', 'audit trails'],
-  ['age_verification', 'age verification'],
-  ['geolocation', 'geolocation rules'],
-  ['geo_restrictions', 'geolocation rules'],
-  ['geo_compliance', 'geolocation rules'],
-  ['licensing', 'licensing requirements'],
+  ["responsible_gaming", "responsible gaming safeguards"],
+  ["pii", "careful handling of personal data"],
+  ["aml", "AML obligations"],
+  ["kyc", "KYC requirements"],
+  ["auditability", "audit trails"],
+  ["age_verification", "age verification"],
+  ["geolocation", "geolocation rules"],
+  ["geo_restrictions", "geolocation rules"],
+  ["geo_compliance", "geolocation rules"],
+  ["licensing", "licensing requirements"],
 ]);
 
 const SUPPORT_MOTION_PHRASES = new Map([
-  ['high_volume', 'High ticket volume with spikes, so lean on deflection and fast containment of repetitive questions.'],
-  ['white_glove', 'High-touch, account-managed support, so lean on helping agents answer faster and keeping context across handoffs.'],
-  ['mixed', 'A mix of high-volume and high-touch support, so cover both ticket deflection and agent assistance.'],
+  [
+    "high_volume",
+    "High ticket volume with spikes, so lean on deflection and fast containment of repetitive questions.",
+  ],
+  [
+    "white_glove",
+    "High-touch, account-managed support, so lean on helping agents answer faster and keeping context across handoffs.",
+  ],
+  [
+    "mixed",
+    "A mix of high-volume and high-touch support, so cover both ticket deflection and agent assistance.",
+  ],
 ]);
 
 const REGION_NAMES = new Map([
-  ['US', 'the US'],
-  ['CA', 'Canada'],
-  ['UK', 'the UK'],
-  ['GB', 'the UK'],
-  ['EU', 'Europe'],
-  ['LATAM', 'Latin America'],
-  ['APAC', 'Asia-Pacific'],
+  ["US", "the US"],
+  ["CA", "Canada"],
+  ["UK", "the UK"],
+  ["GB", "the UK"],
+  ["EU", "Europe"],
+  ["LATAM", "Latin America"],
+  ["APAC", "Asia-Pacific"],
 ]);
 
-const humanize = (token) => token.replace(/_/g, ' ');
+const humanize = (token) => token.replace(/_/g, " ");
 const phraseFor = (map, token) => map.get(token) ?? humanize(token);
 const firstNameOf = (fullName) => fullName.trim().split(/\s+/)[0];
 
 function naturalList(items) {
-  if (items.length <= 1) return items.join('');
+  if (items.length <= 1) return items.join("");
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
-  return `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`;
+  return `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
 }
 
 function regionLine(regions) {
-  const names = naturalList(regions.map((code) => REGION_NAMES.get(code) ?? code));
+  const names = naturalList(
+    regions.map((code) => REGION_NAMES.get(code) ?? code),
+  );
   const notes = [];
-  if (regions.includes('US')) notes.push('state-by-state regulation adds operational complexity');
-  if (regions.length > 1) notes.push('support has to handle different rules per market');
-  return notes.length ? `Operates in ${names}, where ${notes.join(' and ')}.` : `Operates in ${names}.`;
+  if (regions.includes("US"))
+    notes.push("state-by-state regulation adds operational complexity");
+  if (regions.length > 1)
+    notes.push("support has to handle different rules per market");
+  return notes.length
+    ? `Operates in ${names}, where ${notes.join(" and ")}.`
+    : `Operates in ${names}.`;
 }
 
 const REFERENCE_EMAILS = `Reference email 1 (sportsbook operator, direct tone):
@@ -194,44 +210,64 @@ The reference emails below show the level of tailoring expected: each reflects t
 ${REFERENCE_EMAILS}`;
 
 function insightsSection(profile, companyName) {
-  if (profile.usage === 'ignore') return null;
+  if (profile.usage === "ignore") return null;
 
   const lines = [];
-  if (profile.usage === 'fact' && profile.regions.length) lines.push(regionLine(profile.regions));
+  if (profile.usage === "fact" && profile.regions.length)
+    lines.push(regionLine(profile.regions));
   if (profile.supportMotion) {
-    lines.push(SUPPORT_MOTION_PHRASES.get(profile.supportMotion) ?? `Support style: ${humanize(profile.supportMotion)}.`);
+    lines.push(
+      SUPPORT_MOTION_PHRASES.get(profile.supportMotion) ??
+        `Support style: ${humanize(profile.supportMotion)}.`,
+    );
   }
-  if (profile.kycAmlIntensity === 'high') {
-    lines.push('Heavy KYC and AML workload, so policy-consistent replies, audit trails, and clean escalation matter.');
+  if (profile.kycAmlIntensity === "high") {
+    lines.push(
+      "Heavy KYC and AML workload, so policy-consistent replies, audit trails, and clean escalation matter.",
+    );
   }
   if (profile.ticketDrivers.length) {
-    const drivers = profile.ticketDrivers.map((t) => phraseFor(TICKET_DRIVER_PHRASES, t));
-    lines.push(`Likely ticket drivers: ${naturalList(drivers)}. Mention two or three that fit, not all of them.`);
+    const drivers = profile.ticketDrivers.map((t) =>
+      phraseFor(TICKET_DRIVER_PHRASES, t),
+    );
+    lines.push(
+      `Likely ticket drivers: ${naturalList(drivers)}. Mention two or three that fit, not all of them.`,
+    );
   }
   if (profile.complianceThemes.length) {
-    const themes = [...new Set(profile.complianceThemes.map((t) => phraseFor(COMPLIANCE_PHRASES, t)))];
-    lines.push(`Compliance themes: ${naturalList(themes)}. Mention one only if it fits naturally for this kind of company, otherwise leave them out.`);
+    const themes = [
+      ...new Set(
+        profile.complianceThemes.map((t) => phraseFor(COMPLIANCE_PHRASES, t)),
+      ),
+    ];
+    lines.push(
+      `Compliance themes: ${naturalList(themes)}. Mention one only if it fits naturally for this kind of company, otherwise leave them out.`,
+    );
   }
   if (lines.length === 0) return null;
 
   const header =
-    profile.usage === 'fact'
-      ? 'Company insights (reliable). Use the ones that strengthen the email, and refer to them naturally as things you understand about their business.'
+    profile.usage === "fact"
+      ? "Company insights (reliable). Use the ones that strengthen the email, and refer to them naturally as things you understand about their business."
       : `Company insights (unconfirmed). These are patterns typical of companies like this, not verified facts about ${companyName}. Phrase them as general observations, for example "teams in this space often see...". Ignore any that conflict with the description.`;
 
-  return [header, ...lines.map((line) => `- ${line}`)].join('\n');
+  return [header, ...lines.map((line) => `- ${line}`)].join("\n");
 }
 
 function segmentSection(profile) {
   const segment = SEGMENTS[profile.companyType] ?? GENERIC_SEGMENT;
-  const unconfirmed = profile.companyTypeSource === 'helper' && profile.usage === 'hint';
-  const label = unconfirmed ? `Likely company type (unconfirmed): ${segment.label}.` : `Company type: ${segment.label}.`;
+  const unconfirmed =
+    profile.companyTypeSource === "helper" && profile.usage === "hint";
+  const label = unconfirmed
+    ? `Likely company type (unconfirmed): ${segment.label}.`
+    : `Company type: ${segment.label}.`;
   return `${label}\nAngle to take: ${segment.angle}`;
 }
 
 export function buildEmailPrompt(inputs, profile, { date = new Date() } = {}) {
   const tone = TONES[inputs.tone];
-  const seasonal = inputs.tone === 'warm' ? seasonalNote(date, profile.regions) : null;
+  const seasonal =
+    inputs.tone === "warm" ? seasonalNote(date, profile.regions) : null;
 
   const sections = [
     `Recipient: ${inputs.recipientName} (greet them as "${firstNameOf(inputs.recipientName)}")`,
@@ -243,21 +279,21 @@ export function buildEmailPrompt(inputs, profile, { date = new Date() } = {}) {
       : null,
     segmentSection(profile),
     profile.isCryptoRelated === true
-      ? 'The company has crypto exposure, so wallet, on-ramp, and transaction status questions are likely.'
+      ? "The company has crypto exposure, so wallet, on-ramp, and transaction status questions are likely."
       : null,
     insightsSection(profile, inputs.companyName),
-    'Write the email now. Return only the email.',
+    "Write the email now. Return only the email.",
   ];
 
-  return { system: SYSTEM_PROMPT, user: sections.filter(Boolean).join('\n\n') };
+  return { system: SYSTEM_PROMPT, user: sections.filter(Boolean).join("\n\n") };
 }
 
 // Follow-up message asking the model to fix specific validator violations
 export function buildRevisionMessage(violations) {
   return [
-    'Your email breaks these rules:',
+    "Your email breaks these rules:",
     ...violations.map((v) => `- ${v.message}`),
-    '',
-    'Rewrite the full email to fix every issue above. Keep the same content, tone, greeting, and sign-off. Split long sentences rather than deleting content. Return only the corrected email.',
-  ].join('\n');
+    "",
+    "Rewrite the full email to fix every issue above. Keep the same content, tone, greeting, and sign-off. Split long sentences rather than deleting content. Return only the corrected email.",
+  ].join("\n");
 }

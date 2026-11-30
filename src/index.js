@@ -1,18 +1,18 @@
-import { assertConfig } from './config.js';
-import { collectInputs } from './cli.js';
-import { fetchCompanyAnalysis } from './companyAnalysis.js';
-import { buildCompanyProfile } from './companyProfile.js';
-import { buildEmailPrompt } from './promptBuilder.js';
-import { createCompleter } from './llm.js';
-import { generateEmail } from './emailGenerator.js';
+import { assertConfig } from "./config.js";
+import { collectInputs } from "./cli.js";
+import { fetchCompanyAnalysis } from "./companyAnalysis.js";
+import { buildCompanyProfile } from "./companyProfile.js";
+import { buildEmailPrompt } from "./promptBuilder.js";
+import { createCompleter } from "./llm.js";
+import { generateEmail } from "./emailGenerator.js";
 
-const DIVIDER = '-'.repeat(60);
+const DIVIDER = "-".repeat(60);
 
 async function main() {
   assertConfig();
 
-  const verbose = process.argv.includes('--verbose');
-  const showPrompt = process.argv.includes('--show-prompt');
+  const verbose = process.argv.includes("--verbose");
+  const showPrompt = process.argv.includes("--show-prompt");
 
   // Debug lines are buffered while the user is typing so they don't interrupt the prompts.
   const buffered = [];
@@ -33,7 +33,7 @@ async function main() {
     },
   });
 
-  console.log('\nLooking up company insights...');
+  console.log("\nLooking up company insights...");
   const { analysis, attempts, error } = await lookup;
 
   buffering = false;
@@ -50,19 +50,26 @@ async function main() {
 
   const prompt = buildEmailPrompt(inputs, profile);
   if (showPrompt) {
-    console.log(`\n--- system prompt ---\n${prompt.system}\n\n--- user prompt ---\n${prompt.user}\n`);
+    console.log(
+      `\n--- system prompt ---\n${prompt.system}\n\n--- user prompt ---\n${prompt.user}\n`,
+    );
   }
 
-  console.log('Writing email...');
-  const result = await generateEmail({ prompt, inputs, complete: createCompleter(), log });
+  console.log("Writing email...");
+  const result = await generateEmail({
+    prompt,
+    inputs,
+    complete: createCompleter(),
+    log,
+  });
 
   console.log(`\n${DIVIDER}\n${result.email}\n${DIVIDER}`);
 
   if (result.valid) {
-    const fixNote = result.fixedLocally ? ', with local fixes' : '';
+    const fixNote = result.fixedLocally ? ", with local fixes" : "";
     console.log(`Passed all checks (${result.attempts} attempt(s)${fixNote}).`);
   } else {
-    console.log('Warning: this email still breaks the following rules:');
+    console.log("Warning: this email still breaks the following rules:");
     result.violations.forEach((v) => console.log(`  - ${v.message}`));
     process.exitCode = 2;
   }

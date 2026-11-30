@@ -12,7 +12,8 @@
 const MS_PER_DAY = 86_400_000;
 
 // Calendar-day number, immune to DST and time-of-day differences.
-const dayNumber = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_PER_DAY);
+const dayNumber = (d) =>
+  Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_PER_DAY);
 
 /** US Thanksgiving: the fourth Thursday of November. */
 export function thanksgivingDate(year) {
@@ -25,13 +26,14 @@ export function seasonalNote(date = new Date(), regions = []) {
   const month = date.getMonth();
   const day = date.getDate();
 
-  if (regions.includes('US')) {
-    const daysFromThanksgiving = dayNumber(date) - dayNumber(thanksgivingDate(date.getFullYear()));
+  if (regions.includes("US")) {
+    const daysFromThanksgiving =
+      dayNumber(date) - dayNumber(thanksgivingDate(date.getFullYear()));
     if (daysFromThanksgiving >= -4 && daysFromThanksgiving <= 0) {
-      return 'Thanksgiving is this week, so you may wish them a happy Thanksgiving.';
+      return "Thanksgiving is this week, so you may wish them a happy Thanksgiving.";
     }
     if (daysFromThanksgiving >= 1 && daysFromThanksgiving <= 4) {
-      return 'Thanksgiving was just a few days ago, so you may say you hope they had a good Thanksgiving.';
+      return "Thanksgiving was just a few days ago, so you may say you hope they had a good Thanksgiving.";
     }
   }
 
@@ -39,7 +41,7 @@ export function seasonalNote(date = new Date(), regions = []) {
     return 'It is the end-of-year holiday season, so you may wish them happy holidays. Say "happy holidays", not a specific religious holiday.';
   }
   if (month === 0 && day <= 10) {
-    return 'It is the start of the new year, so you may wish them a happy new year.';
+    return "It is the start of the new year, so you may wish them a happy new year.";
   }
   return null;
 }

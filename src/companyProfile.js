@@ -17,7 +17,7 @@
  * different runs. The design absorbs this: company type comes from the description
  * whenever it's detectable, and helper details only add nuance on top. A tier flip
  * changes how specific the email is, not whether it's correct.
- * 
+ *
  * The user's description always wins:
  * - A helper type we don't recognize also counts as a conflict when the description
  *   has a recognizable type, since it means the helper misread the company.

@@ -1,5 +1,5 @@
-import OpenAI from 'openai';
-import { config } from './config.js';
+import OpenAI from "openai";
+import { config } from "./config.js";
 
 /**
  * Returns complete(messages) -> Promise<string>. Keeping the SDK behind this one
@@ -20,7 +20,7 @@ export function createCompleter({
       ...(Number.isFinite(temperature) && { temperature }),
     });
     const text = response.choices[0]?.message?.content;
-    if (!text) throw new Error('OpenAI returned an empty response');
+    if (!text) throw new Error("OpenAI returned an empty response");
     return text;
   };
 }

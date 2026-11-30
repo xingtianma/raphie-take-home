@@ -8,19 +8,19 @@
  *   safely without rewriting, so those are reported rather than patched.
  */
 
-import { validateEmail } from './validator.js';
-import { buildRevisionMessage } from './promptBuilder.js';
+import { validateEmail } from "./validator.js";
+import { buildRevisionMessage } from "./promptBuilder.js";
 
 const DEFAULT_MAX_ATTEMPTS = 3;
 
 /** Strips wrappers models sometimes add despite instructions: code fences, a subject line. */
 export function cleanOutput(text) {
-  return String(text ?? '')
-    .replace(/\r\n?/g, '\n')
+  return String(text ?? "")
+    .replace(/\r\n?/g, "\n")
     .trim()
-    .replace(/^```[a-z]*\n?/i, '')
-    .replace(/\n?```$/, '')
-    .replace(/^\s*subject:.*\n+/i, '')
+    .replace(/^```[a-z]*\n?/i, "")
+    .replace(/\n?```$/, "")
+    .replace(/^\s*subject:.*\n+/i, "")
     .trim();
 }
 
@@ -28,10 +28,15 @@ export function cleanOutput(text) {
 export function applySafeFixes(email) {
   let exclamationsSeen = 0;
   return email
-    .replace(/\s*\u2014\s*/g, ', ')
-    .replace(/!/g, () => (++exclamationsSeen > 1 ? '.' : '!'))
-    .replace(/(?<!\p{L})fantastic(?!\p{L})/giu, (match) => (match[0] === 'F' ? 'Great' : 'great'))
-    .replace(/(^|[.!?]\s+)(?:Furthermore|Additionally),?\s+(\p{L})/gmu, (_, lead, next) => lead + next.toUpperCase());
+    .replace(/\s*\u2014\s*/g, ", ")
+    .replace(/!/g, () => (++exclamationsSeen > 1 ? "." : "!"))
+    .replace(/(?<!\p{L})fantastic(?!\p{L})/giu, (match) =>
+      match[0] === "F" ? "Great" : "great",
+    )
+    .replace(
+      /(^|[.!?]\s+)(?:Furthermore|Additionally),?\s+(\p{L})/gmu,
+      (_, lead, next) => lead + next.toUpperCase(),
+    );
 }
 
 export async function generateEmail({
@@ -41,10 +46,13 @@ export async function generateEmail({
   maxAttempts = DEFAULT_MAX_ATTEMPTS,
   log = () => {},
 }) {
-  const context = { recipientName: inputs.recipientName, companyName: inputs.companyName };
+  const context = {
+    recipientName: inputs.recipientName,
+    companyName: inputs.companyName,
+  };
   const messages = [
-    { role: 'system', content: prompt.system },
-    { role: 'user', content: prompt.user },
+    { role: "system", content: prompt.system },
+    { role: "user", content: prompt.user },
   ];
   let best = null;
 
@@ -52,23 +60,35 @@ export async function generateEmail({
     const email = cleanOutput(await complete(messages));
     const { valid, violations } = validateEmail(email, context);
 
-    log(`generation attempt ${attempt}: ${valid ? 'passed all checks' : `${violations.length} violation(s)`}`);
+    log(
+      `generation attempt ${attempt}: ${valid ? "passed all checks" : `${violations.length} violation(s)`}`,
+    );
     violations.forEach((v) => log(`  ${v.rule}: ${v.message}`));
 
-    if (!best || violations.length < best.violations.length) best = { email, violations };
-    if (valid) return { email, valid: true, violations: [], attempts: attempt, fixedLocally: false };
+    if (!best || violations.length < best.violations.length)
+      best = { email, violations };
+    if (valid)
+      return {
+        email,
+        valid: true,
+        violations: [],
+        attempts: attempt,
+        fixedLocally: false,
+      };
 
     if (attempt < maxAttempts) {
       messages.push(
-        { role: 'assistant', content: email },
-        { role: 'user', content: buildRevisionMessage(violations) },
+        { role: "assistant", content: email },
+        { role: "user", content: buildRevisionMessage(violations) },
       );
     }
   }
 
   const fixed = applySafeFixes(best.email);
   const recheck = validateEmail(fixed, context);
-  log(`applied local fixes: ${recheck.valid ? 'now passes' : `${recheck.violations.length} violation(s) remain`}`);
+  log(
+    `applied local fixes: ${recheck.valid ? "now passes" : `${recheck.violations.length} violation(s) remain`}`,
+  );
 
   return {
     email: fixed,
