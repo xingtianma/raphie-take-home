@@ -128,3 +128,9 @@ test('an unrecognized helper type counts as a conflict when the description has 
   assert.equal(profile.tier, 'medium');
   assert.equal(profile.usage, 'ignore');
 });
+
+test('a placeholder helper type does not count as a conflict', () => {
+  const profile = profileFor(RIVERLINE, { companyType: 'unavailable' });
+  assert.equal(profile.usage, 'fact');
+  assert.equal(profile.companyType, 'operator');
+});

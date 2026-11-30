@@ -30,6 +30,7 @@ const RETRYABLE_ERROR_NAMES = new Set(['TimeoutError', 'AbortError', 'TypeError'
 const MAX_RETRY_AFTER_MS = 3000;
 const TOKEN = /^[a-z0-9][a-z0-9_ -]{0,39}$/;
 const MAX_LIST_ITEMS = 10;
+const MISSING_VALUES = new Set(['unknown', 'unavailable', 'n/a', 'none']);
 
 class HttpError extends Error {
   constructor(status, retryAfterMs) {
@@ -86,7 +87,7 @@ async function requestOnce(fetchImpl, url, name, timeoutMs) {
 function toToken(value) {
   if (typeof value !== 'string') return null;
   const token = value.trim().toLowerCase();
-  if (token === 'unknown' || !TOKEN.test(token)) return null;
+  if (MISSING_VALUES.has(token) || !TOKEN.test(token)) return null;
   return token;
 }
 

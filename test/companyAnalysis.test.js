@@ -138,3 +138,17 @@ test('normalizes unknowns, clamps confidence, and drops untrusted values', () =>
   assert.deepEqual(analysis.operatingRegions, []);
   assert.equal('unexpectedField' in analysis, false);
 });
+
+test('treats placeholder values like "unavailable" as missing', () => {
+  const analysis = normalizeAnalysis({
+    companyType: 'unavailable',
+    supportMotion: 'Unavailable',
+    operatingRegions: ['US', 'unavailable'],
+    likelyTicketDrivers: ['unavailable', 'kyc'],
+    confidence: 0.9,
+  });
+  assert.equal(analysis.companyType, null);
+  assert.equal(analysis.supportMotion, null);
+  assert.deepEqual(analysis.operatingRegions, ['US']);
+  assert.deepEqual(analysis.likelyTicketDrivers, ['kyc']);
+});

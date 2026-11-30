@@ -102,7 +102,7 @@ Two lessons shaped the design. First, **scores are noisy**: the same company can
 - **The description wins.** Company type and crypto exposure are detected from the description with conservative keyword rules, and they override the helper when the two disagree.
 - **A type conflict downgrades helper usage one level** (fact to hint, hint to ignore), because the helper's ticket drivers and compliance themes were generated for the wrong kind of company.
 - **An unrecognized helper type counts as a conflict** when the description has a recognizable type. A response of "holding company" for an affiliate site means the helper misread the company.
-- **Individual "unknown" fields are treated as missing**, regardless of the overall score.
+- **Placeholder values ("unknown", "unavailable", and similar) are treated as missing**, regardless of the overall score.
 
 The result: a tier flip changes how specific the email is, never whether it describes the company correctly.
 
